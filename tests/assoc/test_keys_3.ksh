@@ -1,69 +1,33 @@
 #!/usr/bin/env ksh
 
-source ../../src/libs/common.ksh
-source ../../src/libs/assoc.ksh
-source ../libs/common.ksh
-
 function test_1 {
-    echo '============ Add `()` initialization to each level of the associative array ====='
-    typeset -C test_db
-    typeset -C test_db.lev1
-    typeset -C test_db.lev1.lev2
-    typeset -A test_db.lev1.lev2.lev3
+    typeset -a array=()
+    typeset -A array[0]=()
+    array[0]=( [i0]=1 [j0]=2 [k0]=3 )
 
-    # It seems that reference protection can be obtained by
-    # adding assignment statements when defining.！
-    typeset -A test_db.lev1.lev2.lev3['\']=()
-    typeset -A test_db.lev1.lev2.lev3['\']['[]]']=()
-    typeset -A test_db.lev1.lev2.lev3['\']['[]]']['][']=()
+    typeset -A array[2]=()
+    array[2]=( [i2]=1 [j2]=2 [k2]=3 )
 
-    test_db.lev1.lev2.lev3['\']['[]]'][']['][key1]=1
-    print -v test_db
+    typeset -A array[4]=()
+    array[4]=( [i4]=1 [j4]=2 [k4]=3 )
 
-}
+    # print -v array
+    typeset key skey
 
-function test_2 {
-    echo '============ Do not initialize each level of the associative array with () ====='
-    echo '============ but add a backslash before dangerous characters. ====='
-    typeset -C test_db
-    typeset -C test_db.lev1
-    typeset -C test_db.lev1.lev2
-    typeset -A test_db.lev1.lev2.lev3
+    for key in "${!array[@]}"; do
+        echo "=== array[$key] ==="
 
-    # There is no assignment statement when defining, so reference protection
-    # cannot be obtained. The quotes are stripped off and passed directly to typeset?
-    # So we manually add backslash protection
-    typeset -A test_db.lev1.lev2.lev3['\\']
-    typeset -A test_db.lev1.lev2.lev3['\\']['\[\]\]']
-    typeset -A test_db.lev1.lev2.lev3['\\']['\[\]\]']['\]\[']
+        typeset -n sub="array[$key]"
 
-    # Cannot add backslashes when assigning values here.
-    test_db.lev1.lev2.lev3['\']['[]]'][']['][key1]=1
-    print -v test_db
+        for skey in "${!sub[@]}"; do
+            echo "  $skey = ${sub[$skey]}"
+        done
 
-}
-
-function test_3 {
-    echo '============= Add `()` to initialize the composite variable after the complex key. ================='
-    typeset -A test_db
-    typeset -C test_db['][']=()
-    test_db[']['].lev1=1
-    print -v test_db
-}
-
-function test_4 {
-    echo '============= Composite variables hanging after complex keys are not ================='
-    echo '============= initialized with (), but the keys are protected with backslashes. ================='
-    typeset -A test_db
-    typeset -C test_db['\]\[']
-    test_db[']['].lev1=1
-    print -v test_db
+        unset -n sub
+    done
 }
 
 test_1
-test_2
-test_3
-test_4
 
 exit 0
 

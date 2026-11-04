@@ -21,16 +21,6 @@ function test_1 {
     assoc_unset test_db1[ "$key1" ][ "$key2" ][ x ]
     assoc_unset test_db1[ 'a b' ]
 
-    # # The assignment here will fail
-    # Nesting of composite variables and associative arrays is very prone to problems
-    # typeset test_db1['][']=(
-    #     lev1=1
-    #     lev2_2=(
-    #         typeset -A dict2=(['\']=1)
-    #     )
-    # )
-    #
-
     print -v test_db1
 
 }
