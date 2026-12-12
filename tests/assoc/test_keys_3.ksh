@@ -22,8 +22,6 @@ function test_1 {
         for skey in "${!sub[@]}"; do
             echo "  $skey = ${sub[$skey]}"
         done
-
-        unset -n sub
     done
 
     if (( ${#array[@]} != 3 )) ; then
